@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="description" content="Gestor local y cifrado de contraseñas">
+
+    <meta name="theme-color" content="#101828">
+    <meta name="color-scheme" content="dark">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mi Bóveda">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="secure_password_logo.png">
+
+    <title>Mi Bóveda | Acceso seguro</title>
+
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/record-form.css">
+    <link rel="stylesheet" href="css/confirmation-modal.css">
+    <link rel="stylesheet" href="css/identifier-form.css">
+    <link rel="stylesheet" href="css/identifier-detail.css">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+
+<body>
+    <main id="authenticationView" class="login-page">
+        <section class="login-card" aria-labelledby="pageTitle">
+
+            <div class="security-icon" aria-hidden="true">
+                <span>🔐</span>
+            </div>
+
+            <header class="login-header">
+                <p class="application-name">MI BÓVEDA</p>
+
+                <h1 id="pageTitle">Acceso seguro</h1>
+
+                <p id="pageDescription" class="login-description">
+                    Ingresa tu contraseña maestra para abrir la bóveda.
+                </p>
+            </header>
+
+            <div id="securityNotice" class="security-notice" role="status">
+                <span aria-hidden="true">🛡️</span>
+
+                <p>
+                    Tus datos se cifran y permanecen únicamente en este
+                    dispositivo.
+                </p>
+            </div>
+
+            <form id="loginForm" class="login-form" autocomplete="off">
+                <div class="form-group">
+                    <label for="masterPassword">
+                        Contraseña maestra
+                    </label>
+
+                    <div class="password-control">
+                        <input type="password" id="masterPassword" name="masterPassword"
+                            placeholder="Ingresa tu contraseña" minlength="12" required autofocus
+                            autocomplete="current-password" spellcheck="false" autocapitalize="off">
+
+                        <button type="button" id="togglePasswordButton" class="password-toggle"
+                            aria-label="Mostrar contraseña" aria-pressed="false">
+                            👁️
+                        </button>
+                    </div>
+
+                    <small id="passwordHelp" class="form-help">
+                        Usa una contraseña extensa, única y fácil de recordar
+                        para ti.
+                    </small>
+                </div>
+
+                <div id="confirmPasswordGroup" class="form-group hidden">
+                    <label for="confirmPassword">
+                        Confirmar contraseña maestra
+                    </label>
+
+                    <div class="password-control">
+                        <input type="password" id="confirmPassword" name="confirmPassword"
+                            placeholder="Repite tu contraseña" minlength="12" autocomplete="new-password"
+                            spellcheck="false" autocapitalize="off">
+                    </div>
+                </div>
+
+                <div id="messageBox" class="message-box hidden" role="alert" aria-live="assertive"></div>
+
+                <button type="submit" id="submitButton" class="primary-button">
+                    <span id="buttonIcon" aria-hidden="true">🔓</span>
+                    <span id="buttonText">Desbloquear bóveda</span>
+                </button>
+            </form>
+
+            <footer class="login-footer">
+                <p>
+                    Sin conexión · Sin nube · Cifrado local
+                </p>
+            </footer>
+        </section>
+    </main>
+    <main id="dashboardView" class="dashboard-page hidden">
+        <header class="dashboard-header">
+            <div class="dashboard-header__content">
+                <div class="brand-container">
+                    <div class="brand-icon" aria-hidden="true">
+                        🔐
+                    </div>
+
+                    <div>
+                        <p class="brand-subtitle">MI BÓVEDA</p>
+                        <h1>Contraseñas</h1>
+                    </div>
+                </div>
+
+                <div class="dashboard-header__actions">
+                    <button type="button" id="headerAddIdentifierButton" class="header-add-button"
+                        aria-label="Agregar un nuevo identificador">
+                        <span aria-hidden="true">＋</span>
+                        <span>Nuevo</span>
+                    </button>
+
+                    <button type="button" id="menuButton" class="icon-button" aria-label="Abrir menú"
+                        aria-expanded="false" aria-controls="applicationMenu">
+                        ⋮
+                    </button>
+                </div>
+            </div>
+
+            <nav id="applicationMenu" class="application-menu hidden" aria-label="Menú principal">
+                <button type="button" id="exportButton">
+                    <span aria-hidden="true">📤</span>
+                    Exportar respaldo
+                </button>
+
+                <button type="button" id="importButton">
+                    <span aria-hidden="true">📥</span>
+                    Importar respaldo
+                </button>
+
+                <button type="button" id="lockButton">
+                    <span aria-hidden="true">🔒</span>
+                    Bloquear bóveda
+                </button>
+            </nav>
+        </header>
+
+        <section class="dashboard-content">
+            <div class="search-section">
+                <label class="search-control" for="vaultSearch">
+                    <span aria-hidden="true">🔎</span>
+
+                    <input type="search" id="vaultSearch" placeholder="Buscar en la bóveda" autocomplete="off"
+                        spellcheck="false">
+                </label>
+            </div>
+
+            <section class="vault-summary" aria-label="Resumen de la bóveda">
+                <div>
+                    <span id="identifierCount">0</span>
+                    <small>identificadores</small>
+                </div>
+
+                <div>
+                    <span id="accountCount">0</span>
+                    <small>cuentas</small>
+                </div>
+            </section>
+
+            <div class="list-heading">
+                <div>
+                    <p class="section-overline">ORDEN ALFABÉTICO</p>
+                    <h2>Mis accesos</h2>
+                </div>
+
+                <button type="button" id="sortButton" class="secondary-icon-button" aria-label="Cambiar ordenamiento"
+                    data-order="ascending">
+                    A-Z
+                </button>
+            </div>
+
+            <section id="vaultList" class="vault-list" aria-live="polite"></section>
+
+            <section id="emptyVaultState" class="empty-state hidden">
+                <div class="empty-state__icon" aria-hidden="true">
+                    📭
+                </div>
+
+                <h2>Tu bóveda está vacía</h2>
+
+                <p>
+                    Agrega tu primer identificador para comenzar
+                    a organizar tus cuentas.
+                </p>
+
+                <button type="button" id="emptyStateAddButton" class="secondary-button">
+                    Agregar primer identificador
+                </button>
+            </section>
+
+            <section id="noResultsState" class="empty-state hidden">
+                <div class="empty-state__icon" aria-hidden="true">
+                    🔎
+                </div>
+
+                <h2>Sin resultados</h2>
+
+                <p>
+                    No encontramos identificadores que coincidan
+                    con la búsqueda.
+                </p>
+            </section>
+        </section>
+
+        <button type="button" id="addIdentifierButton" class="floating-button" aria-label="Agregar identificador">
+            <span aria-hidden="true">＋</span>
+        </button>
+    </main>
+
+    <main id="identifierDetailView" class="identifier-detail-page hidden">
+        <header class="detail-header">
+            <div class="detail-header__content">
+                <button type="button" id="backToDashboardButton" class="detail-back-button"
+                    aria-label="Volver al panel principal">
+                    <span aria-hidden="true">←</span>
+                </button>
+
+                <div class="detail-header__title">
+                    <p class="section-overline">
+                        DETALLE DEL IDENTIFICADOR
+                    </p>
+
+                    <h1 id="detailHeaderTitle">
+                        Identificador
+                    </h1>
+                </div>
+
+                <button type="button" id="detailMenuButton" class="icon-button"
+                    aria-label="Abrir menú del identificador" aria-expanded="false"
+                    aria-controls="identifierDetailMenu">
+                    ⋮
+                </button>
+            </div>
+
+            <nav id="identifierDetailMenu" class="application-menu identifier-detail-menu hidden"
+                aria-label="Opciones del identificador">
+                <button type="button" id="editIdentifierButton">
+                    <span aria-hidden="true">✏️</span>
+                    Editar identificador
+                </button>
+
+                <button type="button" id="openIdentifierWebsiteButton">
+                    <span aria-hidden="true">🌐</span>
+                    Abrir sitio web
+                </button>
+
+                <button type="button" id="deleteIdentifierButton" class="danger-menu-button">
+                    <span aria-hidden="true">🗑️</span>
+                    Eliminar identificador
+                </button>
+            </nav>
+        </header>
+
+        <section class="identifier-detail-content">
+            <article class="identifier-profile">
+                <div id="detailIdentifierAvatar" class="detail-identifier-avatar">
+                    <span id="detailIdentifierInitials">
+                        ?
+                    </span>
+
+                    <img id="detailIdentifierImage" class="hidden" alt="">
+                </div>
+
+                <div class="identifier-profile__information">
+                    <p id="detailIdentifierLabel" class="identifier-profile__label hidden"></p>
+
+                    <h2 id="detailIdentifierTitle">
+                        Identificador
+                    </h2>
+
+                    <button type="button" id="detailIdentifierWebsite" class="identifier-website hidden">
+                        <span aria-hidden="true">🌐</span>
+
+                        <span id="detailIdentifierWebsiteText"></span>
+                    </button>
+                </div>
+            </article>
+
+            <section id="detailIdentifierNotesContainer" class="identifier-general-notes hidden">
+                <div class="identifier-general-notes__heading">
+                    <span aria-hidden="true">📝</span>
+                    <h3>Notas generales</h3>
+                </div>
+
+                <p id="detailIdentifierNotes"></p>
+            </section>
+
+            <section class="identifier-record-summary" aria-label="Resumen de registros">
+                <div>
+                    <span id="detailRecordCount">0</span>
+                    <small>registros guardados</small>
+                </div>
+
+                <button type="button" id="addRecordPrimaryButton" class="add-record-primary-button">
+                    <span aria-hidden="true">＋</span>
+                    Agregar registro
+                </button>
+            </section>
+
+            <section class="detail-search-section">
+                <label class="search-control" for="recordSearch">
+                    <span aria-hidden="true">🔎</span>
+
+                    <input type="search" id="recordSearch" placeholder="Buscar dentro del identificador"
+                        autocomplete="off" spellcheck="false">
+                </label>
+
+                <select id="recordTypeFilter" class="record-type-filter" aria-label="Filtrar registros por tipo">
+                    <option value="all">
+                        Todos los tipos
+                    </option>
+
+                    <option value="login">
+                        Accesos
+                    </option>
+
+                    <option value="card">
+                        Tarjetas
+                    </option>
+
+                    <option value="bank-account">
+                        Cuentas bancarias
+                    </option>
+
+                    <option value="secure-note">
+                        Notas protegidas
+                    </option>
+                </select>
+            </section>
+
+            <div class="record-list-heading">
+                <div>
+                    <p class="section-overline">
+                        INFORMACIÓN PROTEGIDA
+                    </p>
+
+                    <h2>Registros</h2>
+                </div>
+
+                <button type="button" id="recordSortButton" class="secondary-icon-button" data-order="ascending"
+                    aria-label="Cambiar orden de registros">
+                    A-Z
+                </button>
+            </div>
+
+            <section id="identifierRecordList" class="identifier-record-list" aria-live="polite"></section>
+
+            <section id="emptyRecordState" class="empty-state hidden">
+                <div class="empty-state__icon" aria-hidden="true">
+                    🔑
+                </div>
+
+                <h2>No hay registros guardados</h2>
+
+                <p>
+                    Agrega accesos, tarjetas, cuentas bancarias
+                    o notas protegidas dentro de este
+                    identificador.
+                </p>
+
+                <button type="button" id="emptyStateAddRecordButton" class="secondary-button">
+                    Agregar primer registro
+                </button>
+            </section>
+
+            <section id="noRecordResultsState" class="empty-state hidden">
+                <div class="empty-state__icon" aria-hidden="true">
+                    🔎
+                </div>
+
+                <h2>Sin resultados</h2>
+
+                <p>
+                    No se encontraron registros que coincidan
+                    con la búsqueda o el filtro seleccionado.
+                </p>
+            </section>
+        </section>
+
+        <button type="button" id="addRecordFloatingButton" class="floating-button hidden" aria-label="Agregar registro">
+            <span aria-hidden="true">＋</span>
+        </button>
+    </main>
+
+    <section id="recordTypeSelector" class="modal-overlay hidden" role="dialog" aria-modal="true"
+        aria-labelledby="recordTypeSelectorTitle">
+        <div class="record-type-selector-container">
+            <header class="modal-header">
+                <div>
+                    <p class="section-overline">
+                        NUEVO REGISTRO
+                    </p>
+
+                    <h2 id="recordTypeSelectorTitle">
+                        ¿Qué deseas guardar?
+                    </h2>
+                </div>
+
+                <button type="button" id="closeRecordTypeSelectorButton" class="modal-close-button"
+                    aria-label="Cerrar selector">
+                    ×
+                </button>
+            </header>
+
+            <p class="record-type-selector-description">
+                Selecciona el tipo de información que deseas
+                guardar dentro de
+                <strong id="recordTypeIdentifierName"></strong>.
+            </p>
+
+            <div class="record-type-grid">
+                <button type="button" class="record-type-option" data-record-type="login">
+                    <span class="record-type-option__icon login" aria-hidden="true">
+                        👤
+                    </span>
+
+                    <span class="record-type-option__content">
+                        <strong>
+                            Usuario y contraseña
+                        </strong>
+
+                        <small>
+                            Sitios web, aplicaciones, correos
+                            y plataformas.
+                        </small>
+                    </span>
+
+                    <span class="record-type-option__arrow" aria-hidden="true">
+                        ›
+                    </span>
+                </button>
+
+                <button type="button" class="record-type-option" data-record-type="card">
+                    <span class="record-type-option__icon card" aria-hidden="true">
+                        💳
+                    </span>
+
+                    <span class="record-type-option__content">
+                        <strong>
+                            Tarjeta y PIN
+                        </strong>
+
+                        <small>
+                            Tarjetas de débito, crédito y
+                            códigos de seguridad.
+                        </small>
+                    </span>
+
+                    <span class="record-type-option__arrow" aria-hidden="true">
+                        ›
+                    </span>
+                </button>
+
+                <button type="button" class="record-type-option" data-record-type="bank-account">
+                    <span class="record-type-option__icon bank" aria-hidden="true">
+                        🏦
+                    </span>
+
+                    <span class="record-type-option__content">
+                        <strong>
+                            Cuenta bancaria
+                        </strong>
+
+                        <small>
+                            IBAN, número de cuenta, moneda y
+                            datos bancarios.
+                        </small>
+                    </span>
+
+                    <span class="record-type-option__arrow" aria-hidden="true">
+                        ›
+                    </span>
+                </button>
+
+                <button type="button" class="record-type-option" data-record-type="secure-note">
+                    <span class="record-type-option__icon note" aria-hidden="true">
+                        📝
+                    </span>
+
+                    <span class="record-type-option__content">
+                        <strong>
+                            Nota protegida
+                        </strong>
+
+                        <small>
+                            Códigos de recuperación, claves y
+                            otra información privada.
+                        </small>
+                    </span>
+
+                    <span class="record-type-option__arrow" aria-hidden="true">
+                        ›
+                    </span>
+                </button>
+            </div>
+
+            <footer class="record-type-selector-footer">
+                <button type="button" id="cancelRecordTypeSelectorButton" class="cancel-button">
+                    Cancelar
+                </button>
+            </footer>
+        </div>
+    </section>
+
+    <section id="recordFormView" class="modal-overlay hidden" role="dialog" aria-modal="true"
+        aria-labelledby="recordFormTitle">
+        <div class="record-form-container">
+            <header class="modal-header">
+                <div>
+                    <p id="recordFormOverline" class="section-overline">
+                        NUEVO REGISTRO
+                    </p>
+
+                    <h2 id="recordFormTitle">
+                        Agregar registro
+                    </h2>
+
+                    <p id="recordFormIdentifierName" class="record-form-identifier-name"></p>
+                </div>
+
+                <button type="button" id="closeRecordFormButton" class="modal-close-button"
+                    aria-label="Cerrar formulario">
+                    ×
+                </button>
+            </header>
+
+            <form id="dynamicRecordForm" class="dynamic-record-form" autocomplete="off" novalidate>
+                <input type="hidden" id="recordIdentifierId" name="recordIdentifierId">
+
+                <input type="hidden" id="recordId" name="recordId">
+
+                <input type="hidden" id="recordType" name="recordType">
+
+                <section class="record-form-type-banner">
+                    <div id="recordFormTypeIcon" class="record-form-type-icon" aria-hidden="true">
+                        🔐
+                    </div>
+
+                    <div>
+                        <strong id="recordFormTypeName">
+                            Registro protegido
+                        </strong>
+
+                        <p id="recordFormTypeDescription">
+                            La información se guardará en la bóveda cifrada.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Campos compartidos -->
+
+                <section class="record-form-section">
+                    <div class="record-form-section__heading">
+                        <span aria-hidden="true">🏷️</span>
+
+                        <div>
+                            <h3>Información general</h3>
+                            <p>
+                                Identifica claramente este registro.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recordName">
+                            Nombre del registro
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <input type="text" id="recordName" name="recordName" placeholder="Ejemplo: Cuenta personal"
+                            minlength="2" maxlength="80" required autocomplete="off">
+
+                        <small class="form-help">
+                            Ejemplos: GitHub personal, Visa principal,
+                            Cuenta en colones.
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recordLabel">
+                            Etiqueta
+                        </label>
+
+                        <input type="text" id="recordLabel" name="recordLabel"
+                            placeholder="Ejemplo: Personal, Trabajo o Principal" maxlength="50" autocomplete="off">
+                    </div>
+                </section>
+
+                <!-- Usuario y contraseña -->
+
+                <section id="loginRecordFields" class="record-form-section record-specific-fields hidden"
+                    data-record-section="login">
+                    <div class="record-form-section__heading">
+                        <span aria-hidden="true">👤</span>
+
+                        <div>
+                            <h3>Credenciales de acceso</h3>
+                            <p>
+                                Guarda el usuario, contraseña y dirección
+                                del servicio.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loginUsername">
+                            Usuario o correo
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <div class="field-with-action">
+                            <input type="text" id="loginUsername" name="loginUsername" placeholder="usuario@ejemplo.com"
+                                maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false">
+
+                            <button type="button" class="inline-field-button" data-copy-field="loginUsername"
+                                aria-label="Copiar usuario" title="Copiar usuario">
+                                📋
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loginPassword">
+                            Contraseña
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <div class="sensitive-field-control">
+                            <input type="password" id="loginPassword" name="loginPassword"
+                                placeholder="Ingresa o genera una contraseña" maxlength="500"
+                                autocomplete="new-password" autocapitalize="off" spellcheck="false">
+
+                            <button type="button" class="inline-field-button" data-toggle-sensitive="loginPassword"
+                                aria-label="Mostrar contraseña" title="Mostrar u ocultar">
+                                👁️
+                            </button>
+
+                            <button type="button" class="inline-field-button" data-copy-field="loginPassword"
+                                aria-label="Copiar contraseña" title="Copiar contraseña">
+                                📋
+                            </button>
+                        </div>
+
+                        <div class="password-strength">
+                            <div class="password-strength__track">
+                                <div id="passwordStrengthBar" class="password-strength__bar"></div>
+                            </div>
+
+                            <span id="passwordStrengthText">
+                                Sin contraseña
+                            </span>
+                        </div>
+
+                        <button type="button" id="openPasswordGeneratorButton" class="generator-toggle-button">
+                            <span aria-hidden="true">⚙️</span>
+                            Generar contraseña segura
+                        </button>
+                    </div>
+
+                    <section id="passwordGeneratorPanel" class="password-generator-panel hidden">
+                        <div class="password-generator-heading">
+                            <div>
+                                <h4>Generador de contraseña</h4>
+                                <p>
+                                    La contraseña se genera localmente.
+                                </p>
+                            </div>
+
+                            <span id="generatorLengthValue">
+                                20 caracteres
+                            </span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="generatorLength">
+                                Longitud
+                            </label>
+
+                            <input type="range" id="generatorLength" min="12" max="64" value="20" step="1">
+                        </div>
+
+                        <div class="generator-options">
+                            <label class="checkbox-control">
+                                <input type="checkbox" id="generatorUppercase" checked>
+                                <span>Mayúsculas</span>
+                            </label>
+
+                            <label class="checkbox-control">
+                                <input type="checkbox" id="generatorLowercase" checked>
+                                <span>Minúsculas</span>
+                            </label>
+
+                            <label class="checkbox-control">
+                                <input type="checkbox" id="generatorNumbers" checked>
+                                <span>Números</span>
+                            </label>
+
+                            <label class="checkbox-control">
+                                <input type="checkbox" id="generatorSymbols" checked>
+                                <span>Símbolos</span>
+                            </label>
+
+                            <label class="checkbox-control">
+                                <input type="checkbox" id="generatorExcludeAmbiguous" checked>
+                                <span>Excluir caracteres ambiguos</span>
+                            </label>
+                        </div>
+
+                        <button type="button" id="generatePasswordButton" class="secondary-button generator-button">
+                            🎲 Generar nueva contraseña
+                        </button>
+                    </section>
+
+                    <div class="form-group">
+                        <label for="loginWebsite">
+                            Sitio web
+                        </label>
+
+                        <input type="url" id="loginWebsite" name="loginWebsite" placeholder="https://github.com"
+                            maxlength="300" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    </div>
+                </section>
+
+                <!-- Tarjeta y PIN -->
+
+                <section id="cardRecordFields" class="record-form-section record-specific-fields hidden"
+                    data-record-section="card">
+                    <div class="record-form-section__heading">
+                        <span aria-hidden="true">💳</span>
+
+                        <div>
+                            <h3>Información de la tarjeta</h3>
+                            <p>
+                                Registra solamente la información que
+                                realmente necesites conservar.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cardholderName">
+                            Nombre del titular
+                        </label>
+
+                        <input type="text" id="cardholderName" name="cardholderName"
+                            placeholder="Nombre indicado en la tarjeta" maxlength="150" autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cardNumber">
+                            Número de tarjeta
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <div class="sensitive-field-control">
+                            <input type="password" id="cardNumber" name="cardNumber" placeholder="0000 0000 0000 0000"
+                                maxlength="23" inputmode="numeric" autocomplete="off">
+
+                            <button type="button" class="inline-field-button" data-toggle-sensitive="cardNumber"
+                                aria-label="Mostrar número de tarjeta">
+                                👁️
+                            </button>
+
+                            <button type="button" class="inline-field-button" data-copy-field="cardNumber"
+                                aria-label="Copiar número de tarjeta">
+                                📋
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-row card-date-row">
+                        <div class="form-group">
+                            <label for="cardExpirationMonth">
+                                Mes
+                            </label>
+
+                            <select id="cardExpirationMonth" name="cardExpirationMonth">
+                                <option value="">Mes</option>
+                                <option value="01">01</option>
+                                <option value="02">02</option>
+                                <option value="03">03</option>
+                                <option value="04">04</option>
+                                <option value="05">05</option>
+                                <option value="06">06</option>
+                                <option value="07">07</option>
+                                <option value="08">08</option>
+                                <option value="09">09</option>
+                                <option value="10">10</option>
+                                <option value="11">11</option>
+                                <option value="12">12</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cardExpirationYear">
+                                Año
+                            </label>
+
+                            <input type="text" id="cardExpirationYear" name="cardExpirationYear" placeholder="2030"
+                                maxlength="4" inputmode="numeric" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cardPin">
+                                PIN
+                            </label>
+
+                            <div class="sensitive-field-control compact">
+                                <input type="password" id="cardPin" name="cardPin" placeholder="PIN" maxlength="12"
+                                    inputmode="numeric" autocomplete="off">
+
+                                <button type="button" class="inline-field-button" data-toggle-sensitive="cardPin"
+                                    aria-label="Mostrar PIN">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cardSecurityCode">
+                                Código de seguridad
+                            </label>
+
+                            <div class="sensitive-field-control compact">
+                                <input type="password" id="cardSecurityCode" name="cardSecurityCode" placeholder="CVV"
+                                    maxlength="4" inputmode="numeric" autocomplete="off">
+
+                                <button type="button" class="inline-field-button"
+                                    data-toggle-sensitive="cardSecurityCode" aria-label="Mostrar código de seguridad">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cardBrand">
+                            Tipo o marca
+                        </label>
+
+                        <select id="cardBrand" name="cardBrand">
+                            <option value="">Sin especificar</option>
+                            <option value="Visa">Visa</option>
+                            <option value="Mastercard">Mastercard</option>
+                            <option value="American Express">
+                                American Express
+                            </option>
+                            <option value="Débito">Débito</option>
+                            <option value="Crédito">Crédito</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Cuenta bancaria -->
+
+                <section id="bankAccountRecordFields" class="record-form-section record-specific-fields hidden"
+                    data-record-section="bank-account">
+                    <div class="record-form-section__heading">
+                        <span aria-hidden="true">🏦</span>
+
+                        <div>
+                            <h3>Información bancaria</h3>
+                            <p>
+                                Guarda datos de identificación de la cuenta
+                                y credenciales opcionales.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bankAccountHolder">
+                            Titular de la cuenta
+                        </label>
+
+                        <input type="text" id="bankAccountHolder" name="bankAccountHolder"
+                            placeholder="Nombre del titular" maxlength="150" autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bankAccountNumber">
+                            Número de cuenta
+                        </label>
+
+                        <div class="sensitive-field-control">
+                            <input type="password" id="bankAccountNumber" name="bankAccountNumber"
+                                placeholder="Número de cuenta" maxlength="100" autocomplete="off" inputmode="numeric">
+
+                            <button type="button" class="inline-field-button" data-toggle-sensitive="bankAccountNumber"
+                                aria-label="Mostrar número de cuenta">
+                                👁️
+                            </button>
+
+                            <button type="button" class="inline-field-button" data-copy-field="bankAccountNumber"
+                                aria-label="Copiar número de cuenta">
+                                📋
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bankIban">
+                            IBAN
+                        </label>
+
+                        <div class="sensitive-field-control">
+                            <input type="password" id="bankIban" name="bankIban" placeholder="CR00000000000000000000"
+                                maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false">
+
+                            <button type="button" class="inline-field-button" data-toggle-sensitive="bankIban"
+                                aria-label="Mostrar IBAN">
+                                👁️
+                            </button>
+
+                            <button type="button" class="inline-field-button" data-copy-field="bankIban"
+                                aria-label="Copiar IBAN">
+                                📋
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bankCurrency">
+                                Moneda
+                            </label>
+
+                            <select id="bankCurrency" name="bankCurrency">
+                                <option value="">Sin especificar</option>
+                                <option value="CRC">
+                                    CRC - Colones
+                                </option>
+                                <option value="USD">
+                                    USD - Dólares
+                                </option>
+                                <option value="EUR">
+                                    EUR - Euros
+                                </option>
+                                <option value="Otro">
+                                    Otra moneda
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bankAccountType">
+                                Tipo de cuenta
+                            </label>
+
+                            <select id="bankAccountType" name="bankAccountType">
+                                <option value="">Sin especificar</option>
+                                <option value="Ahorros">Ahorros</option>
+                                <option value="Corriente">Corriente</option>
+                                <option value="Planilla">Planilla</option>
+                                <option value="Inversión">Inversión</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bankUsername">
+                            Usuario bancario
+                        </label>
+
+                        <input type="text" id="bankUsername" name="bankUsername"
+                            placeholder="Usuario para banca en línea" maxlength="200" autocomplete="off"
+                            autocapitalize="off" spellcheck="false">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bankPassword">
+                            Contraseña bancaria
+                        </label>
+
+                        <div class="sensitive-field-control">
+                            <input type="password" id="bankPassword" name="bankPassword"
+                                placeholder="Contraseña para banca en línea" maxlength="500" autocomplete="new-password"
+                                autocapitalize="off" spellcheck="false">
+
+                            <button type="button" class="inline-field-button" data-toggle-sensitive="bankPassword"
+                                aria-label="Mostrar contraseña bancaria">
+                                👁️
+                            </button>
+
+                            <button type="button" class="inline-field-button" data-copy-field="bankPassword"
+                                aria-label="Copiar contraseña bancaria">
+                                📋
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bankWebsite">
+                            Sitio web bancario
+                        </label>
+
+                        <input type="url" id="bankWebsite" name="bankWebsite" placeholder="https://www.banco.com"
+                            maxlength="300" autocomplete="off" inputmode="url" autocapitalize="off" spellcheck="false">
+                    </div>
+                </section>
+
+                <!-- Nota protegida -->
+
+                <section id="secureNoteRecordFields" class="record-form-section record-specific-fields hidden"
+                    data-record-section="secure-note">
+                    <div class="record-form-section__heading">
+                        <span aria-hidden="true">📝</span>
+
+                        <div>
+                            <h3>Contenido protegido</h3>
+                            <p>
+                                Guarda códigos de recuperación u otra
+                                información privada.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="secureNoteContent">
+                            Contenido
+                            <span class="required-mark">*</span>
+                        </label>
+
+                        <textarea id="secureNoteContent" name="secureNoteContent"
+                            placeholder="Escribe aquí la información privada..." maxlength="10000" rows="10"
+                            spellcheck="false"></textarea>
+
+                        <div class="character-counter">
+                            <span id="secureNoteContentCounter">0</span>
+                            <span>/ 10000</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Notas compartidas -->
+
+                <section class="record-form-section">
+                    <div class="record-form-section__heading">
+                        <span aria-hidden="true">📌</span>
+
+                        <div>
+                            <h3>Notas adicionales</h3>
+                            <p>
+                                Este campo es opcional.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recordNotes">
+                            Notas
+                        </label>
+
+                        <textarea id="recordNotes" name="recordNotes"
+                            placeholder="Indicaciones o referencias adicionales..." maxlength="3000"
+                            rows="5"></textarea>
+
+                        <div class="character-counter">
+                            <span id="recordNotesCounter">0</span>
+                            <span>/ 3000</span>
+                        </div>
+                    </div>
+                </section>
+
+                <div id="recordFormMessage" class="message-box hidden" role="alert" aria-live="assertive"></div>
+
+                <footer class="record-form-actions">
+                    <button type="button" id="deleteRecordFormButton" class="record-delete-button hidden">
+                        <span aria-hidden="true">🗑️</span>
+                        Eliminar
+                    </button>
+
+                    <div class="record-form-actions__main">
+                        <button type="button" id="editRecordFormButton" class="secondary-button hidden">
+                            <span aria-hidden="true">✏️</span>
+                            Editar
+                        </button>
+
+                        <button type="button" id="cancelRecordFormButton" class="cancel-button">
+                            Cancelar
+                        </button>
+
+                        <button type="submit" id="saveRecordButton" class="primary-button">
+                            <span aria-hidden="true">💾</span>
+
+                            <span id="saveRecordButtonText">
+                                Guardar registro
+                            </span>
+                        </button>
+                    </div>
+                </footer>
+            </form>
+        </div>
+    </section>
+
+    <section id="confirmationModal" class="confirmation-modal-overlay hidden" role="dialog" aria-modal="true"
+        aria-labelledby="confirmationModalTitle" aria-describedby="confirmationModalMessage">
+        <article id="confirmationModalContainer" class="confirmation-modal" data-variant="warning">
+            <div id="confirmationModalIcon" class="confirmation-modal__icon" aria-hidden="true">
+                ⚠️
+            </div>
+
+            <header class="confirmation-modal__header">
+                <p class="section-overline">
+                    CONFIRMACIÓN
+                </p>
+
+                <h2 id="confirmationModalTitle">
+                    Confirmar acción
+                </h2>
+            </header>
+
+            <p id="confirmationModalMessage" class="confirmation-modal__message">
+                ¿Deseas continuar?
+            </p>
+
+            <div id="confirmationModalDetail" class="confirmation-modal__detail hidden"></div>
+
+            <div id="confirmationModalInputContainer" class="confirmation-modal__input hidden">
+                <label id="confirmationModalInputLabel" for="confirmationModalInput" class="confirmation-modal__input-label">
+                    Contraseña
+                </label>
+
+                <input id="confirmationModalInput" type="password" autocomplete="off" spellcheck="false"
+                    autocapitalize="off" />
+            </div>
+
+            <footer class="confirmation-modal__actions">
+                <button type="button" id="confirmationCancelButton" class="confirmation-cancel-button">
+                    Cancelar
+                </button>
+
+                <button type="button" id="confirmationAcceptButton" class="confirmation-accept-button">
+                    Confirmar
+                </button>
+            </footer>
+        </article>
+    </section>
+
+
+    <div id="applicationToast" class="application-toast hidden" role="status" aria-live="polite">
+        <span id="applicationToastIcon" class="application-toast__icon" aria-hidden="true">
+            ℹ️
+        </span>
+
+        <div>
+            <strong id="applicationToastTitle">
+                Información
+            </strong>
+
+            <p id="applicationToastMessage"></p>
+        </div>
+    </div>
+
+    <section id="identifierFormView" class="modal-overlay hidden" role="dialog" aria-modal="true"
+        aria-labelledby="identifierFormTitle">
+        <div class="modal-container">
+            <header class="modal-header">
+                <div>
+                    <p class="section-overline">NUEVO REGISTRO</p>
+                    <h2 id="identifierFormTitle">
+                        Agregar identificador
+                    </h2>
+                </div>
+
+                <button type="button" id="closeIdentifierFormButton" class="modal-close-button"
+                    aria-label="Cerrar formulario">
+                    ×
+                </button>
+            </header>
+
+            <form id="identifierForm" class="identifier-form" autocomplete="off" novalidate>
+                <section class="avatar-configuration">
+                    <div id="identifierAvatarPreview" class="identifier-avatar-preview"
+                        aria-label="Vista previa del avatar">
+                        <span id="identifierAvatarInitials">?</span>
+
+                        <img id="identifierAvatarImage" class="hidden" alt="Vista previa de la imagen seleccionada">
+                    </div>
+
+                    <div class="avatar-configuration__information">
+                        <h3>Avatar del identificador</h3>
+
+                        <p>
+                            Selecciona una imagen o utiliza las iniciales
+                            generadas automáticamente.
+                        </p>
+
+                        <div class="avatar-actions">
+                            <label for="identifierImage" class="file-selection-button">
+                                <span aria-hidden="true">🖼️</span>
+                                Seleccionar imagen
+                            </label>
+
+                            <input type="file" id="identifierImage" name="identifierImage"
+                                accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+
+                            <button type="button" id="removeIdentifierImageButton" class="remove-image-button hidden">
+                                Eliminar imagen
+                            </button>
+                        </div>
+
+                        <small>
+                            Formatos permitidos: PNG, JPG y WEBP.
+                            Tamaño máximo: 1 MB.
+                        </small>
+                    </div>
+                </section>
+
+                <div class="form-group">
+                    <label for="identifierTitle">
+                        Título del identificador
+                        <span class="required-mark">*</span>
+                    </label>
+
+                    <input type="text" id="identifierTitle" name="identifierTitle" placeholder="Ejemplo: BAC"
+                        minlength="2" maxlength="60" required autocomplete="off" spellcheck="false">
+
+                    <small class="form-help">
+                        Este nombre aparecerá en la pantalla principal.
+                    </small>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="identifierLabel">
+                            Etiqueta
+                        </label>
+
+                        <input type="text" id="identifierLabel" name="identifierLabel" placeholder="Ejemplo: Bancos"
+                            maxlength="40" autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="identifierColor">
+                            Color del avatar
+                        </label>
+
+                        <div class="color-input-container">
+                            <input type="color" id="identifierColor" name="identifierColor" value="#4f8cff">
+
+                            <span id="identifierColorValue">
+                                #4F8CFF
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="identifierWebsite">
+                        Sitio web
+                    </label>
+
+                    <input type="url" id="identifierWebsite" name="identifierWebsite"
+                        placeholder="https://www.ejemplo.com" maxlength="300" inputmode="url" autocomplete="off"
+                        autocapitalize="off" spellcheck="false">
+
+                    <small class="form-help">
+                        Este campo es opcional.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="identifierNotes">
+                        Notas generales
+                    </label>
+
+                    <textarea id="identifierNotes" name="identifierNotes"
+                        placeholder="Información general relacionada con este identificador..." maxlength="1000"
+                        rows="5"></textarea>
+
+                    <div class="character-counter">
+                        <span id="identifierNotesCounter">0</span>
+                        <span>/ 1000</span>
+                    </div>
+                </div>
+
+                <div id="identifierFormMessage" class="message-box hidden" role="alert" aria-live="assertive"></div>
+
+                <footer class="modal-actions">
+                    <button type="button" id="cancelIdentifierButton" class="cancel-button">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" id="saveIdentifierButton" class="primary-button">
+                        <span aria-hidden="true">💾</span>
+                        <span id="saveIdentifierButtonText">
+                            Guardar identificador
+                        </span>
+                    </button>
+                </footer>
+            </form>
+        </div>
+    </section>
+
+    <script type="module" src="js/auth-controller.js"></script>
+</body>
+
+</html>
