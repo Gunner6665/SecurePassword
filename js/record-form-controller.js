@@ -1859,7 +1859,7 @@ class RecordFormController {
         for (const actionButton of this.elements.form.querySelectorAll(
             "[data-toggle-sensitive]"
         )) {
-            actionButton.disabled = isReadOnly;
+            actionButton.disabled = false;
         }
 
         for (const actionButton of this.elements.form.querySelectorAll(
